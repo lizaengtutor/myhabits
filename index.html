@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Habits & Goals — Vocabulary Practice</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Fraunces:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f0e8;
+    --card-bg: #ffffff;
+    --accent: #2b6777;
+    --accent-light: #52ab98;
+    --gold: #c4a24d;
+    --correct: #3a7d44;
+    --correct-bg: #e8f5e9;
+    --wrong: #c0392b;
+    --wrong-bg: #fdecea;
+    --text: #2c2c2c;
+    --text-light: #7a7a7a;
+    --shadow: 0 4px 20px rgba(0,0,0,0.08);
+    --radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Outfit', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    padding: 30px 20px 60px;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%; right: -30%;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(43,103,119,0.08), transparent 70%);
+    pointer-events: none;
+  }
+
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── MENU ── */
+  .menu { text-align: center; animation: fadeUp 0.5s ease; }
+  .menu.hidden { display: none; }
+
+  .menu-tag {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    padding: 6px 18px;
+    border-radius: 30px;
+    margin-bottom: 16px;
+  }
+
+  .menu h1 {
+    font-family: 'Fraunces', serif;
+    font-size: 38px;
+    font-weight: 900;
+    color: var(--accent);
+    margin-bottom: 6px;
+    line-height: 1.15;
+  }
+
+  .menu > p {
+    font-size: 16px;
+    color: var(--text-light);
+    font-weight: 500;
+    margin-bottom: 36px;
+  }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .mode-card {
+    background: var(--card-bg);
+    border: 2px solid rgba(43,103,119,0.08);
+    border-radius: var(--radius);
+    padding: 28px 22px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: left;
+  }
+
+  .mode-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-3px);
+    box-shadow: var(--shadow);
+  }
+
+  .mode-emoji {
+    font-size: 32px;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .mode-name {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .mode-desc {
+    font-size: 13px;
+    color: var(--text-light);
+    line-height: 1.5;
+  }
+
+  /* ── GAME AREA ── */
+  .game { display: none; animation: fadeUp 0.4s ease; }
+  .game.active { display: block; }
+
+  .game-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .back-btn {
+    background: var(--card-bg);
+    border: 1.5px solid #ddd;
+    border-radius: 12px;
+    padding: 8px 16px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-light);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  .score-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .score-correct { color: var(--correct); }
+  .score-wrong { color: var(--wrong); }
+
+  .progress-track {
+    width: 100%;
+    height: 6px;
+    background: #e0ddd6;
+    border-radius: 10px;
+    margin-bottom: 24px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-light));
+    border-radius: 10px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .q-counter {
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-light);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  /* ── WORD CARD ── */
+  .word-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 36px 28px;
+    box-shadow: var(--shadow);
+    text-align: center;
+    margin-bottom: 20px;
+    transition: all 0.3s;
+  }
+
+  .word-card.correct-state {
+    background: var(--correct-bg);
+    border: 2px solid var(--correct);
+  }
+  .word-card.wrong-state {
+    background: var(--wrong-bg);
+    border: 2px solid var(--wrong);
+  }
+
+  .word-display {
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--accent);
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+
+  .word-hint {
+    font-size: 14px;
+    color: var(--text-light);
+    font-style: italic;
+  }
+
+  /* ── OPTIONS ── */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .opt-btn {
+    background: var(--card-bg);
+    border: 2px solid #e8e5dd;
+    border-radius: 14px;
+    padding: 16px 20px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 15.5px;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    line-height: 1.5;
+  }
+
+  .opt-btn:hover:not(.disabled) {
+    border-color: var(--accent);
+    background: rgba(43,103,119,0.04);
+  }
+
+  .opt-btn.selected-correct {
+    background: var(--correct-bg);
+    border-color: var(--correct);
+    color: var(--correct);
+    font-weight: 700;
+  }
+  .opt-btn.selected-wrong {
+    background: var(--wrong-bg);
+    border-color: var(--wrong);
+    color: var(--wrong);
+  }
+  .opt-btn.show-correct {
+    border-color: var(--correct);
+    color: var(--correct);
+    font-weight: 600;
+  }
+  .opt-btn.disabled { pointer-events: none; opacity: 0.7; }
+
+  /* ── FILL GAP ── */
+  .gap-sentence {
+    font-size: 18px;
+    line-height: 1.8;
+    color: var(--text);
+    margin-bottom: 20px;
+  }
+
+  .gap-blank {
+    display: inline-block;
+    min-width: 140px;
+    border-bottom: 2.5px dashed var(--accent-light);
+    margin: 0 4px;
+    text-align: center;
+    color: transparent;
+  }
+
+  .gap-input-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .gap-input {
+    flex: 1;
+    padding: 14px 18px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 16px;
+    border: 2px solid #e0ddd6;
+    border-radius: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    background: var(--card-bg);
+  }
+  .gap-input:focus { border-color: var(--accent); }
+  .gap-input.correct-input { border-color: var(--correct); background: var(--correct-bg); }
+  .gap-input.wrong-input { border-color: var(--wrong); background: var(--wrong-bg); }
+
+  .check-btn {
+    padding: 14px 24px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .check-btn:hover { background: var(--accent-light); }
+
+  /* ── FLASHCARD ── */
+  .flashcard-wrap {
+    perspective: 1000px;
+    margin-bottom: 24px;
+  }
+
+  .flashcard {
+    width: 100%;
+    min-height: 240px;
+    position: relative;
+    transition: transform 0.6s;
+    transform-style: preserve-3d;
+    cursor: pointer;
+    border-radius: 20px;
+  }
+
+  .flashcard.flipped { transform: rotateY(180deg); }
+
+  .fc-front, .fc-back {
+    position: absolute;
+    width: 100%;
+    min-height: 240px;
+    backface-visibility: hidden;
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 36px 28px;
+    box-shadow: var(--shadow);
+  }
+
+  .fc-front {
+    background: var(--card-bg);
+  }
+
+  .fc-back {
+    background: linear-gradient(135deg, #2b6777, #52ab98);
+    transform: rotateY(180deg);
+    color: #fff;
+  }
+
+  .fc-front .word-display { color: var(--accent); }
+  .fc-back .word-display { color: #fff; font-size: 22px; }
+
+  .fc-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    opacity: 0.5;
+  }
+
+  .fc-def {
+    font-size: 17px;
+    line-height: 1.7;
+    text-align: center;
+    margin-top: 8px;
+  }
+
+  .fc-example {
+    font-size: 14px;
+    font-style: italic;
+    opacity: 0.85;
+    margin-top: 12px;
+    text-align: center;
+    line-height: 1.6;
+  }
+
+  .fc-tap {
+    font-size: 12px;
+    color: var(--text-light);
+    margin-top: 14px;
+    opacity: 0.6;
+  }
+
+  .fc-nav {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .fc-nav-btn {
+    padding: 14px 32px;
+    border-radius: 14px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 2px solid #e0ddd6;
+    background: var(--card-bg);
+    color: var(--text);
+    transition: all 0.2s;
+  }
+  .fc-nav-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .fc-nav-btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .fc-nav-btn.primary:hover { background: var(--accent-light); border-color: var(--accent-light); }
+
+  /* ── FEEDBACK ── */
+  .feedback {
+    text-align: center;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 10px;
+    border-radius: 12px;
+    opacity: 0;
+    transition: opacity 0.3s;
+    margin-bottom: 12px;
+  }
+  .feedback.visible { opacity: 1; }
+  .feedback.correct-fb { color: var(--correct); background: var(--correct-bg); }
+  .feedback.wrong-fb { color: var(--wrong); background: var(--wrong-bg); }
+
+  .correct-answer-text {
+    text-align: center;
+    font-size: 14px;
+    color: var(--correct);
+    font-weight: 600;
+    margin-bottom: 12px;
+    display: none;
+  }
+  .correct-answer-text.visible { display: block; }
+
+  /* ── NEXT BTN ── */
+  .next-btn {
+    display: none;
+    width: 100%;
+    padding: 16px;
+    border-radius: 14px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    font-family: 'Outfit', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+    margin-top: 8px;
+  }
+  .next-btn.visible { display: block; }
+  .next-btn:hover { background: var(--accent-light); }
+
+  /* ── RESULTS ── */
+  .results {
+    display: none;
+    text-align: center;
+    animation: fadeUp 0.5s ease;
+  }
+  .results.visible { display: block; }
+
+  .res-card {
+    background: var(--card-bg);
+    border-radius: 24px;
+    padding: 48px 36px;
+    box-shadow: var(--shadow);
+  }
+
+  .res-emoji { font-size: 56px; margin-bottom: 16px; }
+  .res-title {
+    font-family: 'Fraunces', serif;
+    font-size: 30px;
+    font-weight: 900;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .res-sub { font-size: 16px; color: var(--text-light); margin-bottom: 6px; }
+  .res-score {
+    font-size: 48px;
+    font-weight: 800;
+    color: var(--accent);
+    margin: 16px 0;
+  }
+  .res-score span { font-size: 22px; color: var(--text-light); font-weight: 500; }
+
+  .res-btns {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 24px;
+  }
+
+  .res-btn {
+    padding: 14px 28px;
+    border-radius: 14px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 2px solid var(--accent);
+    transition: all 0.2s;
+  }
+  .res-btn.outline { background: transparent; color: var(--accent); }
+  .res-btn.outline:hover { background: var(--accent); color: #fff; }
+  .res-btn.filled { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .res-btn.filled:hover { background: var(--accent-light); border-color: var(--accent-light); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @media (max-width: 500px) {
+    .menu h1 { font-size: 30px; }
+    .mode-grid { grid-template-columns: 1fr; }
+    .word-display { font-size: 24px; }
+    .gap-input-row { flex-direction: column; }
+    .check-btn { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- MENU -->
+  <div class="menu" id="menu">
+    <div class="menu-tag">B1+ Vocabulary</div>
+    <h1>Habits & Goals</h1>
+    <p>11 phrasal verbs & collocations — pick a mode to practise</p>
+
+    <div class="mode-grid">
+      <div class="mode-card" onclick="startMode('match')">
+        <span class="mode-emoji">🎯</span>
+        <div class="mode-name">Match</div>
+        <div class="mode-desc">See the phrase, choose the definition</div>
+      </div>
+      <div class="mode-card" onclick="startMode('reverse')">
+        <span class="mode-emoji">🔄</span>
+        <div class="mode-name">Reverse Match</div>
+        <div class="mode-desc">See the definition, choose the phrase</div>
+      </div>
+      <div class="mode-card" onclick="startMode('gap')">
+        <span class="mode-emoji">✏️</span>
+        <div class="mode-name">Fill the Gap</div>
+        <div class="mode-desc">Type the missing word into a sentence</div>
+      </div>
+      <div class="mode-card" onclick="startMode('flash')">
+        <span class="mode-emoji">🃏</span>
+        <div class="mode-name">Flashcards</div>
+        <div class="mode-desc">Tap to flip and learn at your own pace</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME -->
+  <div class="game" id="game"></div>
+
+  <!-- RESULTS -->
+  <div class="results" id="results"></div>
+
+</div>
+
+<script>
+const DATA = [
+  {
+    word: "make an effort",
+    def: "to try hard to do something",
+    example: "I always ___ to be on time for meetings.",
+    answer: "make an effort",
+    distractors: ["give up", "put off", "keep on"]
+  },
+  {
+    word: "put off",
+    def: "to delay or postpone something",
+    example: "Stop ___ your homework — do it now!",
+    answer: "putting off",
+    answerAlt: ["put off", "putting off"],
+    distractors: ["take up", "give up", "keep on"]
+  },
+  {
+    word: "keep on",
+    def: "to continue doing something without stopping",
+    example: "If you ___ practising, your English will improve.",
+    answer: "keep on",
+    distractors: ["give up", "put off", "manage"]
+  },
+  {
+    word: "can't resist",
+    def: "to be unable to stop yourself from doing or having something",
+    example: "I ___ chocolate — I eat it every day.",
+    answer: "can't resist",
+    distractors: ["give up", "manage", "achieve"]
+  },
+  {
+    word: "give up",
+    def: "to stop trying or stop doing something",
+    example: "Don't ___ ! You're almost at the finish line.",
+    answer: "give up",
+    distractors: ["keep on", "take up", "put off"]
+  },
+  {
+    word: "take up",
+    def: "to start a new hobby, sport, or activity",
+    example: "She decided to ___ yoga to reduce stress.",
+    answer: "take up",
+    distractors: ["give up", "put off", "keep on"]
+  },
+  {
+    word: "manage",
+    def: "to succeed in doing something difficult",
+    example: "I ___ to finish the project on time, but it was hard.",
+    answer: "managed",
+    answerAlt: ["manage", "managed"],
+    distractors: ["achieve", "give up", "make an effort"]
+  },
+  {
+    word: "setting goals",
+    def: "deciding what you want to accomplish in the future",
+    example: "___ is easy, but following through is the hard part.",
+    answer: "Setting goals",
+    answerAlt: ["setting goals", "Setting goals"],
+    distractors: ["sticking to", "making an effort", "achieving goals"]
+  },
+  {
+    word: "sticking to",
+    def: "continuing to follow a plan without giving up",
+    example: "The hardest part of a diet is ___ it every day.",
+    answer: "sticking to",
+    distractors: ["putting off", "keeping on", "giving up"]
+  },
+  {
+    word: "achieve",
+    def: "to successfully reach a goal or result through effort",
+    example: "She worked very hard and ___ all her goals.",
+    answer: "achieved",
+    answerAlt: ["achieve", "achieved"],
+    distractors: ["manage", "take up", "set goals"]
+  },
+  {
+    word: "goals",
+    def: "things you want to accomplish or targets you set for yourself",
+    example: "My ___ for this year include learning to cook and reading more books.",
+    answer: "goals",
+    distractors: ["efforts", "habits", "excuses"]
+  }
+];
+
+let mode, current, correct, wrong, shuffled;
+const menu = document.getElementById('menu');
+const game = document.getElementById('game');
+const results = document.getElementById('results');
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startMode(m) {
+  mode = m;
+  current = 0;
+  correct = 0;
+  wrong = 0;
+  shuffled = shuffle(DATA);
+  menu.classList.add('hidden');
+  results.classList.remove('visible');
+  results.style.display = 'none';
+  game.classList.add('active');
+
+  if (mode === 'flash') {
+    renderFlashcard();
+  } else {
+    renderQuestion();
+  }
+}
+
+function goMenu() {
+  game.classList.remove('active');
+  game.innerHTML = '';
+  results.classList.remove('visible');
+  results.style.display = 'none';
+  menu.classList.remove('hidden');
+}
+
+// ══════════ MATCH & REVERSE ══════════
+function renderQuestion() {
+  const item = shuffled[current];
+  const total = shuffled.length;
+
+  let prompt, optionsData;
+
+  if (mode === 'match') {
+    prompt = item.word;
+    const wrongDefs = shuffle(DATA.filter(d => d.word !== item.word)).slice(0, 3).map(d => d.def);
+    optionsData = shuffle([item.def, ...wrongDefs]);
+  } else if (mode === 'reverse') {
+    prompt = item.def;
+    const wrongWords = item.distractors.slice(0, 3);
+    optionsData = shuffle([item.word, ...wrongWords]);
+  } else if (mode === 'gap') {
+    renderGap();
+    return;
+  }
+
+  const correctAnswer = mode === 'match' ? item.def : item.word;
+
+  game.innerHTML = `
+    <div class="game-header">
+      <button class="back-btn" onclick="goMenu()">← Back</button>
+      <div class="score-bar">
+        <span class="score-correct">✓ ${correct}</span>
+        <span class="score-wrong">✗ ${wrong}</span>
+      </div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" style="width:${(current/total)*100}%"></div></div>
+    <div class="q-counter">${current+1} of ${total}</div>
+    <div class="word-card" id="wordCard">
+      <div class="word-display">${mode === 'match' ? item.word : '"'+prompt+'"'}</div>
+      ${mode === 'reverse' ? '<div class="word-hint">Choose the correct phrase</div>' : '<div class="word-hint">Choose the correct definition</div>'}
+    </div>
+    <div class="options" id="options">
+      ${optionsData.map((o,i) => `<button class="opt-btn" data-idx="${i}" onclick="checkAnswer(this, ${i})">${o}</button>`).join('')}
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQ()">Next →</button>
+  `;
+
+  window._correctIdx = optionsData.indexOf(correctAnswer);
+}
+
+function checkAnswer(btn, idx) {
+  const fb = document.getElementById('feedback');
+  const wc = document.getElementById('wordCard');
+  const next = document.getElementById('nextBtn');
+  const btns = document.querySelectorAll('.opt-btn');
+
+  if (idx === window._correctIdx) {
+    correct++;
+    btn.classList.add('selected-correct');
+    fb.textContent = '✓ Correct!';
+    fb.className = 'feedback visible correct-fb';
+    wc.classList.add('correct-state');
+  } else {
+    wrong++;
+    btn.classList.add('selected-wrong');
+    fb.textContent = '✗ Not quite...';
+    fb.className = 'feedback visible wrong-fb';
+    wc.classList.add('wrong-state');
+    btns[window._correctIdx].classList.add('show-correct');
+  }
+
+  btns.forEach(b => b.classList.add('disabled'));
+  next.classList.add('visible');
+}
+
+function nextQ() {
+  current++;
+  if (current >= shuffled.length) {
+    showResults();
+  } else {
+    if (mode === 'gap') renderGap();
+    else renderQuestion();
+  }
+}
+
+// ══════════ FILL THE GAP ══════════
+function renderGap() {
+  const item = shuffled[current];
+  const total = shuffled.length;
+  const sentence = item.example.replace('___', '<span class="gap-blank">________</span>');
+
+  game.innerHTML = `
+    <div class="game-header">
+      <button class="back-btn" onclick="goMenu()">← Back</button>
+      <div class="score-bar">
+        <span class="score-correct">✓ ${correct}</span>
+        <span class="score-wrong">✗ ${wrong}</span>
+      </div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" style="width:${(current/total)*100}%"></div></div>
+    <div class="q-counter">${current+1} of ${total}</div>
+    <div class="word-card" id="wordCard">
+      <div class="word-hint" style="margin-bottom:8px; font-style:normal; font-weight:600; color:var(--accent);">💡 ${item.def}</div>
+      <div class="gap-sentence">${sentence}</div>
+    </div>
+    <div class="gap-input-row">
+      <input class="gap-input" id="gapInput" type="text" placeholder="Type your answer..." autocomplete="off" autocapitalize="off" onkeydown="if(event.key==='Enter')checkGap()">
+      <button class="check-btn" onclick="checkGap()">Check</button>
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <div class="correct-answer-text" id="correctText"></div>
+    <button class="next-btn" id="nextBtn" onclick="nextQ()">Next →</button>
+  `;
+
+  document.getElementById('gapInput').focus();
+}
+
+function checkGap() {
+  const item = shuffled[current];
+  const input = document.getElementById('gapInput');
+  const fb = document.getElementById('feedback');
+  const wc = document.getElementById('wordCard');
+  const next = document.getElementById('nextBtn');
+  const ct = document.getElementById('correctText');
+  const val = input.value.trim().toLowerCase();
+
+  if (!val) return;
+
+  const answers = item.answerAlt ? item.answerAlt.map(a => a.toLowerCase()) : [item.answer.toLowerCase()];
+
+  if (answers.includes(val)) {
+    correct++;
+    input.classList.add('correct-input');
+    fb.textContent = '✓ Correct!';
+    fb.className = 'feedback visible correct-fb';
+    wc.classList.add('correct-state');
+  } else {
+    wrong++;
+    input.classList.add('wrong-input');
+    fb.textContent = '✗ Not quite...';
+    fb.className = 'feedback visible wrong-fb';
+    wc.classList.add('wrong-state');
+    ct.textContent = '✓ Correct answer: ' + item.answer;
+    ct.classList.add('visible');
+  }
+
+  input.disabled = true;
+  document.querySelector('.check-btn').disabled = true;
+  next.classList.add('visible');
+}
+
+// ══════════ FLASHCARDS ══════════
+function renderFlashcard() {
+  const item = shuffled[current];
+  const total = shuffled.length;
+
+  game.innerHTML = `
+    <div class="game-header">
+      <button class="back-btn" onclick="goMenu()">← Back</button>
+      <div class="score-bar">
+        <span style="font-weight:600;color:var(--text-light);">${current+1} / ${total}</span>
+      </div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" style="width:${((current+1)/total)*100}%"></div></div>
+
+    <div class="flashcard-wrap" onclick="document.getElementById('fc').classList.toggle('flipped')">
+      <div class="flashcard" id="fc">
+        <div class="fc-front">
+          <div class="fc-label">Phrase</div>
+          <div class="word-display">${item.word}</div>
+          <div class="fc-tap">tap to flip</div>
+        </div>
+        <div class="fc-back">
+          <div class="fc-label" style="color:rgba(255,255,255,0.5)">Definition</div>
+          <div class="word-display">${item.word}</div>
+          <div class="fc-def">${item.def}</div>
+          <div class="fc-example">"${item.example.replace('___', '<u>' + item.answer + '</u>')}"</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="fc-nav">
+      ${current > 0 ? '<button class="fc-nav-btn" onclick="fcPrev()">← Prev</button>' : ''}
+      ${current < total - 1
+        ? '<button class="fc-nav-btn primary" onclick="fcNext()">Next →</button>'
+        : '<button class="fc-nav-btn primary" onclick="goMenu()">✓ Done</button>'
+      }
+    </div>
+  `;
+}
+
+function fcNext() {
+  current++;
+  renderFlashcard();
+}
+function fcPrev() {
+  current--;
+  renderFlashcard();
+}
+
+// ══════════ RESULTS ══════════
+function showResults() {
+  game.classList.remove('active');
+  game.innerHTML = '';
+
+  const total = shuffled.length;
+  let emoji, title, sub;
+
+  if (correct === total) {
+    emoji = '🏆'; title = 'Perfect!'; sub = 'You nailed every single one!';
+  } else if (correct >= total * 0.7) {
+    emoji = '🎉'; title = 'Great job!'; sub = 'Almost there — just a few to review.';
+  } else if (correct >= total * 0.4) {
+    emoji = '💪'; title = 'Not bad!'; sub = 'Keep practising and you\'ll get there.';
+  } else {
+    emoji = '📚'; title = 'Keep going!'; sub = 'Review the words and try again.';
+  }
+
+  results.style.display = 'block';
+  results.classList.add('visible');
+  results.innerHTML = `
+    <div class="res-card">
+      <div class="res-emoji">${emoji}</div>
+      <div class="res-title">${title}</div>
+      <div class="res-sub">${sub}</div>
+      <div class="res-score">${correct} <span>/ ${total}</span></div>
+      <div class="res-btns">
+        <button class="res-btn outline" onclick="goMenu()">← Menu</button>
+        <button class="res-btn filled" onclick="startMode('${mode}')">Try again</button>
+      </div>
+    </div>
+  `;
+}
+</script>
+
+</body>
+</html>
